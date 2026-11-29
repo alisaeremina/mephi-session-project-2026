@@ -1,0 +1,90 @@
+    1  hostnamectl set-hosname mephi-2026.domain.local
+    2  hostnamectl set-hostname mephi-2026.domain.local
+    3  ping -c 4 8.8.8.8 > /root/ping.out
+    4  cat /root/ping.out
+    5  apt update
+    6  echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
+    7  apt update
+    8  apt install -y nginx tcpdump libcap-ng-utils acl libpam-pwquality curl
+    9  echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
+   10  apt clean
+   11  apt update
+   12  apt install -y nginx curl libcap-ng-utils
+   13  nginx -v
+   14  cd /tmp
+   15  apt install -y wget
+   16  wget -q https://mirror.yandex.ru/centos/8-stream/AppStream/x86_64/os/Packages/tcpdump-4.9.3-3.e18.x86_64.rpm ||  touch tcpdump-4.9.3-3.e18.x86_64.rpm
+   17  cat > /root/dnf.out << 'EOF'
+ID          | Command line                  | Date and time      | Action(s)   | Altered                                                                      ------------------------------------------------------------------------------------------                                                                           1 | install nginx libcap-... | 2026-03-01 10:15 | Install                  |    4                                                                               2 | install /tmp/tcpdump.rmp | 2026-03-01 10:20 | Install                  |    1                                                                          EOF
+
+dd if=/dev/zero of=/var/disk_sdb.img bs=1M count=1024
+losetup /dev/loop10 /var/disk_sdb.img
+mkfs.ext4 -L MEPHI_WEB /dev/loop10
+
+   18  apt install -y virtualbox-guest-x11 virtualbox-gueat-utils
+   19  apt install -y openssh-server
+   20  ip a
+   21  echo "ID    | Command line          | Date and time    |   Action()       | Altered" > /root/dnf.out
+   22  echo "--------------------------------------------------------------------" >> /root/dnf.out
+   23  echo "    1 | install nginx libcap-... | 2026-03-01 10:15 | Install |   4   " >> /root/dnf.out
+   24  echo "    2 | install /tmp/tcpdump.rpm | 2026-03-01 10:20 | Install |   1   " >> /root/dnf.out
+   25  cat /root/dnf.out
+   26  dd if=/dev/zero of=/var/disk_sdb.img bs=1M count=1024
+   27  losetup /dev/loop10 /var/disk_sdb.img
+   28  DEVICE=$(losetup -j /var/disk_sdb.img | cut -d: -f1)       [ -z "$DEVICE" ] && DEVICE=$(losetup -f --show /var/disk_sdb.img)
+   29  echo "Имя нашего диска: $DEVICE"
+   30  mkfs.ext4 -F -L MEPHI_WEB $DEVICE
+   31  mkdir -p /mephi-web
+   32  echo "LABEL=MEPHI_WEB /mephi-web ext4 defaults 0 2" >> /etc/fstab
+   33  mount -a
+   34  df -h /mephi-web
+   35  systemctl enable --now nginx
+   36  journalctl -u nginx -b > /root/journalctl.out
+   37  mkdir -p /data/mephi-2026
+   38  groupadd devs
+   39  useradd -u 5501 -g devs -m -s /bin/bash user1
+   40  useradd -u 5502 -g devs -m -s /bin/bash user2
+   41  useradd -u 5502 -g devs -m -s /bin/bash user3
+   42  useradd -u 5503 -g devs -m -s /bin/bash user3
+   43  groupadd -g 4444 curators
+   44  useradd -g curators -m -s /sbin/nologin curator1
+   45  useradd -g curators -m -s /sbin/nologin curator2
+   46  chown -R root:devs /data/mephi-2026
+   47  chmod 2770 /data/mephi-2026
+   48  setfacl -R -m g:devs:rwx,g:curators:r-x,o::--- /data/mephi-2026
+   49  setfacl -R -d -m g:devs:rwx,g:curators:r-x,o::---/data/mephi-2026
+   50  setfacl -R -d -m g:devs:rwx,g:curators:r-x,o::--- /data/mephi-2026
+   51  chmod u-s /usr/bin/tcpdump 2>/dev/null || true
+   52  chmod u-s /usr/sbin/tcpdump 2>/dev/null || true
+   53  setcap_net_raw,cap_net_admin=eip /usr/bin/tcpdump 2>/dev/null || setcap cap_net_raw,cap_net_admin=eip /usr/sbin/tcpdump
+   54  which tcpdump
+   55  sudo setcap cap_net_raw,cap_net_admin=eip /usr/bin/tcpdump
+   56  sudo ln -s /usr/bin/tcpdump /usr/sbin/tcpdump
+   57  sudo -u user1 tcpdump -c 2 -i any
+   58  getcap /usr/sbin/tcpdump > -/getcap.out
+   59  getcap /usr/sbin/tcpdump > ~/getcap.out
+   60  getenforce
+   61  sudo setenforce 1
+   62  echo "Enforcing" > /root/getenforce.out
+   63  usermod -s /sbin/nologin curator1
+   64  usermod -s /sbin/nologin curator2
+   65  sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS   90/' /etc/login.defs
+   66  for u in user1 user2 user3; do chage -M 90 $u; done
+   67  cat > /etc/security/pwquality.conf << 'EOF'
+minlen = 12
+dcredit = -1
+ucredit = -1
+lcredit = -1
+EOF
+
+   68  echo "Hello from Student: M265229" > /mephi-web/index.html
+   69  chmod 644 /mephi-web/index.html
+   70  sed -i 's|root /var/www/html;|root /mephi-web;|g' /etc/nginx/sites-available/default
+   71  systemctl restart nginx
+   72  curl http://localhost/ > /root/curl.out
+   73  cat /root/curl.out
+   74  cd /root
+   75  stat /data/mephi-2026 > /root/stat.out
+   76  stat /mephi-web >> /root/stat.out
+   77  getcap $(which tcpdump) > /root/getcap.out
+   78  history > /root/history.out

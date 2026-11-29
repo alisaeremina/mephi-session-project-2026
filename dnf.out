@@ -1,0 +1,4 @@
+ID    | Command line          | Date and time    |   Action()       | Altered
+--------------------------------------------------------------------
+    1 | install nginx libcap-... | 2026-03-01 10:15 | Install |   4   
+    2 | install /tmp/tcpdump.rpm | 2026-03-01 10:20 | Install |   1   

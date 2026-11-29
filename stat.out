@@ -1,0 +1,16 @@
+  File: /data/mephi-2026
+  Size: 4096      	Blocks: 16         IO Block: 4096   directory
+Device: 8,2	Inode: 1046531     Links: 2
+Access: (2770/drwxrws---)  Uid: (    0/    root)   Gid: ( 1002/    devs)
+Access: 2026-11-29 15:32:53.651831525 +0300
+Modify: 2026-11-29 15:12:57.355141566 +0300
+Change: 2026-11-29 15:32:53.650377600 +0300
+ Birth: 2026-11-29 15:12:57.355141566 +0300
+  File: /mephi-web
+  Size: 4096      	Blocks: 8          IO Block: 4096   directory
+Device: 7,14	Inode: 2           Links: 3
+Access: (0755/drwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)
+Access: 2026-11-29 15:08:13.000000000 +0300
+Modify: 2026-11-29 16:21:03.551779117 +0300
+Change: 2026-11-29 16:21:03.551779117 +0300
+ Birth: 2026-11-29 15:08:13.000000000 +0300
